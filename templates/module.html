@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ module.title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <a href="{{ url_for('main.lessons_catalog') }}" class="btn-saathi btn-saathi-outline">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ ui.back_to_modules }}
+        </a>
+        <button type="button" class="btn-saathi btn-saathi-primary open-voice-mic-trigger">
+            <i class="fa-solid fa-microphone" aria-hidden="true"></i> {{ ui.home_voice_mic_btn }}
+        </button>
+    </div>
+
+    <div class="saathi-hero-card">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+            <div class="module-icon-box theme-{{ module.color_theme }}">
+                <i class="{{ module.icon }}" aria-hidden="true"></i>
+            </div>
+            <div class="flex-grow-1">
+                <span class="fw-bold saathi-muted">{{ ui.module_label }} {{ module.sort_order }}</span>
+                <h1 class="mb-1">{{ module.title }}</h1>
+                <p class="mb-2">{{ module.subtitle }}</p>
+                <p class="mb-0 fw-bold">{{ module.completed_lessons }} / {{ module.total_lessons }} {{ ui.lessons_word }} ({{ module.completion_pct }}%)</p>
+            </div>
+            <button type="button" class="btn-saathi btn-saathi-outline speak-target-btn"
+                    data-speak-text="{{ module.title }}. {{ module.subtitle }}">
+                <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_btn }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<h2 class="mb-3">{{ ui.lessons_in_module }}</h2>
+<div class="d-flex flex-column gap-3">
+    {% for lesson in module.lessons %}
+    <div class="saathi-card d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="badge px-3 py-2" style="background-color: var(--saathi-primary-soft); color: var(--saathi-primary); border: 2px solid var(--saathi-primary);">
+                    {{ ui.lesson_label }} {{ loop.index }}
+                </span>
+                <span class="saathi-muted fw-bold"><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>{{ lesson.duration_minutes }} {{ ui.minutes }}</span>
+                {% if lesson.completed %}
+                <span class="badge px-3 py-2" style="background-color: var(--saathi-green); color: #FFFFFF;">
+                    <i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i> {{ ui.completed_badge }}
+                </span>
+                {% endif %}
+            </div>
+            <h3 class="mb-0">{{ lesson.title }}</h3>
+        </div>
+        <a href="{{ url_for('main.lesson_view', slug=lesson.slug) }}" class="btn-saathi btn-saathi-primary flex-shrink-0">
+            <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
+            {% if lesson.completed %}{{ ui.review_lesson }}{% else %}{{ ui.start_lesson }}{% endif %}
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

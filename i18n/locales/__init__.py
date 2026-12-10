@@ -1,0 +1,1 @@
+"""UI locale dictionaries."""

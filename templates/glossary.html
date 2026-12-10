@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.glossary_title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">{{ ui.glossary_title }}</h1>
+        <p class="mb-0 saathi-muted">{{ ui.glossary_sub }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn-saathi btn-saathi-primary open-voice-mic-trigger">
+            <i class="fa-solid fa-microphone" aria-hidden="true"></i> {{ ui.home_voice_mic_btn }}
+        </button>
+        <a href="{{ url_for('main.practice_page') }}" class="btn-saathi btn-saathi-outline">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ ui.back_to_practice }}
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for item in terms %}
+    <div class="col-md-6">
+        <article class="saathi-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="module-icon-box theme-navy" style="width: 56px; height: 56px; font-size: 1.35em;">
+                            <i class="{{ item.icon }}" aria-hidden="true"></i>
+                        </div>
+                        <h2 class="h3 mb-0">{{ item.term }}</h2>
+                    </div>
+                    <button type="button" class="a11y-btn speak-target-btn"
+                            data-speak-text="{{ item.term }}. {{ item.simple_meaning }} {{ ui.real_life_example }} {{ item.real_life_example }}">
+                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_btn }}
+                    </button>
+                </div>
+
+                <p class="mb-3">{{ item.simple_meaning }}</p>
+            </div>
+
+            <div class="saathi-tip-box">
+                <strong>{{ ui.real_life_example }}</strong> {{ item.real_life_example }}
+            </div>
+        </article>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

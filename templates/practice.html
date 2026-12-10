@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.practice_title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="saathi-hero-card mb-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+    <div>
+        <h1 class="mb-2"><i class="fa-solid fa-shield-halved me-2" aria-hidden="true"></i>{{ ui.practice_title }}</h1>
+        <p class="mb-0">{{ ui.practice_sub }}</p>
+    </div>
+    <button type="button" class="btn-saathi btn-saathi-primary flex-shrink-0 open-voice-mic-trigger">
+        <i class="fa-solid fa-microphone" aria-hidden="true"></i> {{ ui.home_voice_mic_btn }}
+    </button>
+</div>
+
+<div class="row g-4">
+    <!-- Scam Message Checker -->
+    <div class="col-lg-7">
+        <section class="saathi-card h-100">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="mb-0">{{ ui.scam_heading }}</h2>
+                <button type="button" class="a11y-btn speak-target-btn"
+                        data-speak-text="{{ ui.scam_heading }}. {{ ui.tap_sample }}">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_btn }}
+                </button>
+            </div>
+
+            <p class="fw-bold mb-2">{{ ui.tap_sample }}</p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button type="button" class="a11y-btn sample-msg-btn" data-msg="{{ ui.sample_1_text }}">
+                    {{ ui.sample_1_label }}
+                </button>
+                <button type="button" class="a11y-btn sample-msg-btn" data-msg="{{ ui.sample_2_text }}">
+                    {{ ui.sample_2_label }}
+                </button>
+                <button type="button" class="a11y-btn sample-msg-btn" data-msg="{{ ui.sample_3_text }}">
+                    {{ ui.sample_3_label }}
+                </button>
+            </div>
+
+            <label for="scam-message-input" class="form-label fw-bold">{{ ui.paste_label }}</label>
+            <textarea id="scam-message-input" rows="4" class="form-control mb-3"
+                      placeholder="{{ ui.paste_placeholder }}"
+                      style="border: 2px solid var(--saathi-border); border-radius: 14px;"></textarea>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button type="button" id="check-scam-btn" class="btn-saathi btn-saathi-primary">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {{ ui.check_message_btn }}
+                </button>
+                <button type="button" id="clear-scam-btn" class="btn-saathi btn-saathi-outline">
+                    <i class="fa-solid fa-eraser" aria-hidden="true"></i> {{ ui.clear_btn }}
+                </button>
+            </div>
+
+            <div id="scam-verdict-box" class="d-none" role="status" aria-live="polite"></div>
+        </section>
+    </div>
+
+    <!-- Emergency Helplines & Glossary Link -->
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <section class="saathi-card">
+            <h2 class="h3 mb-2"><i class="fa-solid fa-phone-volume me-2 text-danger" aria-hidden="true"></i>{{ ui.helplines_title }}</h2>
+            <p class="saathi-muted mb-3">{{ ui.helplines_sub }}</p>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+                <li class="p-3 rounded-3" style="background-color: var(--saathi-crimson-soft); border: 2px solid var(--saathi-crimson);">
+                    <strong class="d-block">{{ ui.helpline_1930_title }}</strong>
+                    <span>{{ ui.helpline_1930_desc }}</span>
+                </li>
+                <li class="p-3 rounded-3" style="background-color: var(--saathi-primary-soft); border: 2px solid var(--saathi-primary);">
+                    <strong class="d-block">{{ ui.helpline_14567_title }}</strong>
+                    <span>{{ ui.helpline_14567_desc }}</span>
+                </li>
+                <li class="p-3 rounded-3" style="background-color: var(--saathi-amber-soft); border: 2px solid var(--saathi-amber);">
+                    <strong class="d-block">{{ ui.helpline_112_title }}</strong>
+                    <span>{{ ui.helpline_112_desc }}</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="saathi-card">
+            <h2 class="h3 mb-2"><i class="fa-solid fa-spell-check me-2" aria-hidden="true"></i>{{ ui.unsure_word_title }}</h2>
+            <p class="mb-3">{{ ui.unsure_word_desc }}</p>
+            <a href="{{ url_for('main.glossary_page') }}" class="btn-saathi btn-saathi-outline w-100">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i> {{ ui.open_simple_words }}
+            </a>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/practice.js') }}"></script>
+{% endblock %}

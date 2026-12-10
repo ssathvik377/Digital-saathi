@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.dashboard_title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+{% set remaining_lessons = summary.total_lessons - summary.completed_lessons %}
+
+<div class="hero-stage mb-4">
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <div>
+            <span class="badge rounded-pill px-3 py-2 fw-bold mb-2" style="background-color: var(--ds-primary); color: #FFFFFF;">
+                <i class="fa-solid fa-user-check me-1" aria-hidden="true"></i> {{ ui.dashboard_title }}
+            </span>
+            <h1 class="mb-1">{{ ui.dashboard_welcome.format(name=learner.name) }}</h1>
+            <p class="ds-muted mb-0">{{ ui.dashboard_sub }}</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% if next_lesson %}
+            <a href="{{ url_for('main.lesson_view', slug=next_lesson.slug) }}" class="btn-saathi btn-saathi-primary">
+                <i class="fa-solid fa-circle-play" aria-hidden="true"></i> {{ ui.continue_learning_cta }}
+            </a>
+            {% endif %}
+            <button type="button" class="btn-saathi btn-saathi-outline speak-target-btn"
+                    data-speak-text="{{ ui.dashboard_welcome.format(name=learner.name) }} {{ ui.lessons_completed_summary.format(done=summary.completed_lessons, total=summary.total_lessons, pct=summary.overall_pct) }}">
+                <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_btn }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Info + 4 Progress Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <section class="saathi-card h-100">
+            <h2 class="h3 mb-3"><i class="fa-solid fa-id-card me-2" aria-hidden="true"></i>{{ ui.profile_card_title }}</h2>
+            <p class="mb-2"><strong>{{ ui.full_name_label }}:</strong> {{ learner.name }}</p>
+            <p class="mb-2"><strong>{{ ui.profile_email }}</strong> {{ learner.email }}</p>
+            <p class="mb-2"><strong>{{ ui.profile_mobile }}</strong> {{ learner.mobile or ui.profile_not_provided }}</p>
+            <p class="mb-3"><strong>{{ ui.profile_language }}</strong> {{ ui.lang_native }}</p>
+            <a href="{{ url_for('main.progress_page') }}" class="btn-saathi btn-saathi-outline w-100">
+                <i class="fa-solid fa-chart-line" aria-hidden="true"></i> {{ ui.view_full_progress }}
+            </a>
+        </section>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="row g-3 h-100">
+            <div class="col-sm-6">
+                <div class="saathi-card text-center h-100">
+                    <div class="h1 mb-1" style="color: var(--saathi-green);">{{ summary.completed_lessons }}</div>
+                    <div class="fw-bold saathi-muted">{{ ui.total_completed_label }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="saathi-card text-center h-100">
+                    <div class="h1 mb-1" style="color: var(--saathi-primary);">{{ remaining_lessons }}</div>
+                    <div class="fw-bold saathi-muted">{{ ui.total_remaining_label }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="saathi-card text-center h-100">
+                    <div class="h1 mb-1">{{ summary.overall_pct }}%</div>
+                    <div class="fw-bold saathi-muted mb-2">{{ ui.kpi_course }}</div>
+                    <div class="saathi-progress">
+                        <div class="saathi-progress-bar" style="width: {{ summary.overall_pct }}%;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="saathi-card text-center h-100">
+                    <div class="h1 mb-1" style="color: var(--saathi-amber);">{{ eligibility.completed_categories }}/{{ eligibility.total_categories }}</div>
+                    <div class="fw-bold saathi-muted mb-1">{{ ui.completed_categories_label }}</div>
+                    <div style="font-size: 0.9em;">
+                        {{ ui.quizzes_taken_text.format(count=summary.quizzes_taken, avg=summary.avg_quiz_pct) }}<br>
+                        <strong>{{ ui.best_assessment_text.format(score=eligibility.best_assessment_pct) }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Certificate Eligibility Card -->
+<section class="ds-achievement-card mb-4">
+    <h2 class="mb-3"><i class="fa-solid fa-award me-2" aria-hidden="true"></i>{{ ui.cert_eligibility_title }}</h2>
+
+    <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
+        <li class="p-3 rounded-3 fw-bold" style="background-color: {% if eligibility.all_categories_done %}var(--saathi-green-soft){% else %}var(--saathi-surface-alt){% endif %}; border: 2px solid var(--saathi-border);">
+            <i class="fa-solid {% if eligibility.all_categories_done %}fa-circle-check text-success{% else %}fa-circle-dot{% endif %} me-2" aria-hidden="true"></i>
+            {{ ui.cond_all_categories.format(done=eligibility.completed_categories, total=eligibility.total_categories) }}
+        </li>
+        <li class="p-3 rounded-3 fw-bold" style="background-color: {% if eligibility.all_lessons_done %}var(--saathi-green-soft){% else %}var(--saathi-surface-alt){% endif %}; border: 2px solid var(--saathi-border);">
+            <i class="fa-solid {% if eligibility.all_lessons_done %}fa-circle-check text-success{% else %}fa-circle-dot{% endif %} me-2" aria-hidden="true"></i>
+            {{ ui.cond_all_lessons.format(done=eligibility.completed_lessons, total=eligibility.total_lessons) }}
+        </li>
+        <li class="p-3 rounded-3 fw-bold" style="background-color: {% if eligibility.passed_assessment %}var(--saathi-green-soft){% else %}var(--saathi-surface-alt){% endif %}; border: 2px solid var(--saathi-border);">
+            <i class="fa-solid {% if eligibility.passed_assessment %}fa-circle-check text-success{% else %}fa-circle-dot{% endif %} me-2" aria-hidden="true"></i>
+            {{ ui.cond_final_test.format(score=eligibility.best_assessment_pct) }}
+        </li>
+    </ul>
+
+    {% if eligibility.eligible and eligibility.certificate %}
+    <div class="verdict-safe">
+        <h3 class="mb-1"><i class="fa-solid fa-trophy me-2" aria-hidden="true"></i>{{ ui.cert_unlocked_title }}</h3>
+        <p class="mb-3">{{ ui.cert_unlocked_desc }} (<strong>{{ ui.cert_id_field_label }} {{ eligibility.certificate.certificate_id }}</strong>)</p>
+        <div class="d-flex flex-wrap gap-3">
+            <a href="{{ url_for('main.download_certificate', download_token=eligibility.certificate.download_token) }}" class="btn-saathi btn-saathi-success">
+                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> {{ ui.download_cert_btn }}
+            </a>
+            <a href="{{ url_for('main.verify_certificate', cert_id=eligibility.certificate.certificate_id) }}" class="btn-saathi btn-saathi-outline">
+                <i class="fa-solid fa-qrcode" aria-hidden="true"></i> {{ ui.verify_cert_btn }}
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="saathi-tip-box d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <p class="mb-0 fw-bold">{{ ui.cert_locked_desc }}</p>
+        <a href="{{ url_for('main.assessment_page') }}" class="btn-saathi btn-saathi-primary flex-shrink-0">
+            <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> {{ ui.take_assessment_btn }}
+        </a>
+    </div>
+    {% endif %}
+</section>
+
+<!-- 6 Categories Progress Grid -->
+<h2 class="mb-3">{{ ui.categories_overview_title }}</h2>
+<div class="row g-3">
+    {% for mod in modules %}
+    <div class="col-md-6 col-lg-4">
+        <div class="saathi-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <span class="fw-bold saathi-muted">{{ ui.module_label }} {{ mod.sort_order }}</span>
+                    {% if mod.completion_pct == 100 %}
+                    <span class="badge px-3 py-2" style="background-color: var(--saathi-green); color: #FFFFFF;">{{ ui.category_done }}</span>
+                    {% else %}
+                    <span class="badge px-3 py-2" style="background-color: var(--saathi-primary-soft); color: var(--saathi-primary); border: 1px solid var(--saathi-primary);">{{ ui.category_in_progress }}</span>
+                    {% endif %}
+                </div>
+                <h3 class="mb-2">{{ mod.title }}</h3>
+                <p class="fw-bold mb-2">{{ mod.completed_lessons }} / {{ mod.total_lessons }} {{ ui.lessons_word }} ({{ mod.completion_pct }}%)</p>
+                <div class="saathi-progress mb-3">
+                    <div class="saathi-progress-bar" style="width: {{ mod.completion_pct }}%;"></div>
+                </div>
+            </div>
+            <a href="{{ url_for('main.module_detail', slug=mod.slug) }}" class="btn-saathi btn-saathi-outline w-100">
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i> {{ ui.open_module }}
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

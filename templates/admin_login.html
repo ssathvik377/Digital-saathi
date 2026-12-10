@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.admin_login_title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="saathi-card" style="border-width: 3px; border-color: var(--saathi-primary);">
+            <h1 class="mb-2"><i class="fa-solid fa-user-shield me-2" aria-hidden="true"></i>{{ ui.admin_login_title }}</h1>
+            <p class="saathi-muted mb-4">{{ ui.admin_login_sub }}</p>
+
+            {% if error %}
+            <div class="verdict-danger mb-4 fw-bold" role="alert">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('admin.admin_login') }}" novalidate>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="admin-email" class="form-label fw-bold">{{ ui.email_label }}</label>
+                    <input type="email" id="admin-email" name="email" class="form-control form-control-lg" required
+                           value="{{ email_val }}" placeholder="admin@digitalsaathi.org"
+                           style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px;">
+                </div>
+
+                <div class="mb-4">
+                    <label for="admin-pass" class="form-label fw-bold">{{ ui.password_label }}</label>
+                    <div class="input-group">
+                        <input type="password" id="admin-pass" name="password" class="form-control form-control-lg" required
+                               style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px 0 0 12px;">
+                        <button type="button" class="btn-saathi btn-saathi-outline toggle-password-btn" data-target="#admin-pass"
+                                style="border-radius: 0 12px 12px 0;">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i> <span>{{ ui.show_password }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-saathi btn-saathi-primary w-100 mb-3">
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ ui.login_btn }}
+                </button>
+            </form>
+
+            <div class="text-center pt-3 border-top">
+                <a href="{{ url_for('auth.login') }}" class="fw-bold">{{ ui.back_to_login }}</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

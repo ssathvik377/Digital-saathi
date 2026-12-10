@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <a href="{{ url_for('main.module_detail', slug=lesson.module_slug) }}" class="btn-saathi btn-saathi-outline">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ ui.back_to_module }} {{ lesson.module_title }}
+    </a>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" class="btn-saathi btn-saathi-primary open-voice-mic-trigger">
+            <i class="fa-solid fa-microphone" aria-hidden="true"></i> {{ ui.home_voice_mic_btn }}
+        </button>
+        <span id="lesson-done-badge" class="badge px-3 py-2 {% if not lesson.completed %}d-none{% endif %}"
+              style="background-color: var(--saathi-green); color: #FFFFFF; font-size: 0.95em;">
+            <i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i> {{ ui.completed_badge }}
+        </span>
+    </div>
+</div>
+
+<div class="hero-stage mb-4">
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <div>
+            <span class="badge rounded-pill px-3 py-2 fw-bold mb-2"
+                  style="background-color: rgba(51, 70, 168, 0.12); color: var(--ds-primary);">
+                <i class="fa-solid fa-book-open me-1" aria-hidden="true"></i>
+                {{ lesson.module_title }} &bull; {{ lesson.duration_minutes }} {{ ui.minutes }}
+            </span>
+            <h1 class="mb-2">{{ lesson.title }}</h1>
+            <p class="ds-muted mb-0">{{ lesson.summary }}</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+            <button type="button" id="read-full-lesson-btn" class="btn-saathi btn-saathi-primary">
+                <i class="fa-solid fa-headphones" aria-hidden="true"></i> {{ ui.read_full_lesson }}
+            </button>
+            {% if lesson_video %}
+            <button type="button" id="hero-watch-video-btn" class="btn-saathi btn-saathi-outline">
+                <i class="fa-brands fa-youtube text-danger" aria-hidden="true"></i> {{ ui.watch_video_btn }}
+            </button>
+            {% endif %}
+            <button type="button" id="mark-lesson-complete-btn"
+                    class="btn-saathi {% if lesson.completed %}btn-saathi-success{% else %}btn-saathi-outline{% endif %}">
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                <span>{% if lesson.completed %}{{ ui.completed_badge }}{% else %}{{ ui.mark_completed_btn }}{% endif %}</span>
+            </button>
+        </div>
+    </div>
+    <div id="lesson-marked-notice" class="saathi-tip-box mt-3 d-none" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i> {{ ui.lesson_marked_done }}
+    </div>
+</div>
+
+{% if lesson_video %}
+<!-- Watch & Learn: Multilingual Video-Based Learning Section (Never autoplays) -->
+<section id="lesson-video-card" class="ds-card mb-4" aria-label="{{ ui.video_section_title }}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-3 border-bottom">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="fa-brands fa-youtube text-danger me-2" aria-hidden="true"></i>{{ ui.video_section_title }}
+            </h2>
+            <p class="ds-muted mb-0">{{ ui.video_section_sub }}</p>
+        </div>
+        <span id="video-mode-badge" class="badge rounded-pill px-3 py-2 fw-bold"
+              style="background-color: {% if lesson_video.fallback_mode == 'native' %}var(--ds-success-soft); color: var(--ds-success);{% else %}var(--ds-accent-soft); color: var(--ds-warning);{% endif %}">
+            <i class="fa-solid {% if lesson_video.fallback_mode == 'native' %}fa-language{% else %}fa-closed-captioning{% endif %} me-1" aria-hidden="true"></i>
+            <span id="video-mode-badge-text">
+                {% if lesson_video.fallback_mode == 'native' %}
+                    {{ ui.video_native_badge.format(lang_name=lesson_video.selected_language_name) }}
+                {% else %}
+                    {{ ui.video_subtitles_fallback }}
+                {% endif %}
+            </span>
+        </span>
+    </div>
+
+    <!-- Large Senior-Friendly 6-Language Video Selector -->
+    <div class="p-3 rounded-4 mb-3" style="background-color: #F4F7FF; border: 1px solid var(--ds-border);">
+        <div class="fw-bold mb-2" style="color: var(--ds-primary);">
+            <i class="fa-solid fa-globe me-1" aria-hidden="true"></i> {{ ui.video_lang_selector_label }}
+        </div>
+        <div id="video-lang-selector" class="d-flex flex-wrap gap-2" role="group" aria-label="{{ ui.video_lang_selector_label }}">
+            {% for lang in languages %}
+            <button type="button"
+                    class="a11y-btn video-lang-btn {% if lesson_video.selected_language == lang.code %}is-active{% endif %}"
+                    data-video-lang="{{ lang.code }}"
+                    style="min-height: 48px;">
+                {{ lang.native_name }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Honest Language & Subtitle Status Banner -->
+    <div id="video-lang-status-banner" class="saathi-tip-box fw-bold mb-3" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-info me-2 text-primary" aria-hidden="true"></i>
+        <span id="video-status-msg">{{ lesson_video.status_message }}</span>
+    </div>
+
+    <!-- Preview Thumbnail & Action Controls -->
+    <div id="video-preview-row" class="row g-3 align-items-center mb-3">
+        <div class="col-md-5 col-lg-4">
+            <button type="button" id="video-thumbnail-trigger"
+                    class="position-relative d-block w-100 p-0 border-0 rounded-4 overflow-hidden shadow-sm bg-dark"
+                    aria-label="{{ ui.watch_video_btn }}: {{ lesson_video.title }}">
+                <img id="video-preview-thumb" src="{{ lesson_video.thumbnail_url }}" alt="{{ lesson_video.title }}"
+                     class="img-fluid w-100" style="aspect-ratio: 16 / 9; object-fit: cover;">
+                <span class="position-absolute top-50 start-50 translate-middle d-inline-flex align-items-center justify-content-center rounded-circle shadow"
+                      style="width: 64px; height: 64px; background-color: rgba(220, 38, 38, 0.92); color: #FFFFFF;">
+                    <i class="fa-solid fa-play fa-lg ms-1" aria-hidden="true"></i>
+                </span>
+            </button>
+        </div>
+        <div class="col-md-7 col-lg-8">
+            <h3 id="video-preview-title" class="mb-2">{{ lesson_video.title }}</h3>
+            <p id="video-preview-channel" class="ds-muted mb-3">
+                <i class="fa-solid fa-circle-play me-1 text-primary" aria-hidden="true"></i>
+                <span>{{ lesson_video.channel_name }} ({{ lesson_video.source_language_name }})</span>
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="watch-video-btn" class="btn-saathi btn-saathi-primary">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i> {{ ui.watch_video_btn }}
+                </button>
+                <button type="button" id="video-preview-voiceover-btn" class="btn-saathi btn-saathi-success">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                    <span class="video-voiceover-label">{{ lesson_video.voiceover_label }}</span>
+                </button>
+                <a href="{{ lesson_video.watch_url }}" id="open-youtube-link" target="_blank" rel="noopener noreferrer"
+                   class="btn-saathi btn-saathi-outline">
+                    <i class="fa-brands fa-youtube text-danger" aria-hidden="true"></i> {{ ui.open_on_youtube_btn }}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expandable Responsive Embedded YouTube Player (Loaded cleanly on click; no autoplay) -->
+    <div id="video-player-wrap" class="mt-3 mb-3 d-none">
+        <div id="video-embed-frame-box" class="ratio ratio-16x9 rounded-4 overflow-hidden shadow bg-dark">
+            <iframe id="lesson-youtube-iframe"
+                    data-src="{{ lesson_video.embed_url }}"
+                    title="{{ lesson_video.title }}"
+                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    style="border: 0;"></iframe>
+        </div>
+
+        <!-- Senior-Friendly Large Video & Translated Voice-Over Controls -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="yt-ctrl-play" class="btn-saathi btn-saathi-primary" style="min-height: 48px; padding: 10px 18px;">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i> {{ ui.video_play_btn }}
+                </button>
+                <button type="button" id="yt-ctrl-pause" class="btn-saathi btn-saathi-outline" style="min-height: 48px; padding: 10px 18px;">
+                    <i class="fa-solid fa-pause" aria-hidden="true"></i> {{ ui.video_pause_btn }}
+                </button>
+                <button type="button" id="yt-ctrl-mute" class="a11y-btn" style="min-height: 48px;">
+                    <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+                    <span id="yt-ctrl-mute-text">{{ ui.video_mute_btn }}</span>
+                </button>
+                <button type="button" id="video-voiceover-btn" class="btn-saathi btn-saathi-success" style="min-height: 48px; padding: 10px 18px;">
+                    <i class="fa-solid fa-headphones" aria-hidden="true"></i>
+                    <span class="video-voiceover-label">{{ lesson_video.voiceover_label }}</span>
+                </button>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="video-fullscreen-btn" class="a11y-btn" style="min-height: 48px;">
+                    <i class="fa-solid fa-expand" aria-hidden="true"></i> {{ ui.video_fullscreen_btn }}
+                </button>
+                <a href="{{ lesson_video.watch_url }}" id="video-player-youtube-link" target="_blank" rel="noopener noreferrer"
+                   class="a11y-btn text-decoration-none" style="min-height: 48px;">
+                    <i class="fa-brands fa-youtube text-danger" aria-hidden="true"></i> {{ ui.open_on_youtube_btn }}
+                </a>
+                <button type="button" id="hide-video-btn" class="a11y-btn" style="min-height: 48px;">
+                    <i class="fa-solid fa-eye-slash" aria-hidden="true"></i> {{ ui.hide_video_btn }}
+                </button>
+            </div>
+        </div>
+        <p class="ds-muted mt-2 mb-0" style="font-size: 0.92em;">
+            <i class="fa-solid fa-circle-info me-1 text-primary" aria-hidden="true"></i> {{ ui.video_controls_note }}
+        </p>
+    </div>
+
+    <!-- Clear On-Screen Translated Subtitles & Summary Guide in Selected Language -->
+    <div id="video-translated-subtitles" class="p-3 rounded-4 mt-3"
+         style="background-color: #F8FAFC; border: 1px solid var(--ds-border);">
+        <h3 id="video-subtitles-heading" class="h4 mb-3">
+            <i class="fa-solid fa-closed-captioning me-2 text-primary" aria-hidden="true"></i>
+            <span>{{ lesson_video.subtitles_heading }}</span>
+        </h3>
+        <ol id="video-subtitle-lines" class="mb-0 d-flex flex-column gap-2 ps-3">
+            {% for line in lesson_video.subtitle_lines %}
+            <li style="font-size: 1.05em; line-height: 1.6;">
+                <strong>{{ line.title }}:</strong> {{ line.text }}
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+
+    <script id="lesson-video-json" type="application/json">{{ lesson_video|tojson }}</script>
+</section>
+{% endif %}
+
+<!-- Main Lesson Grid: Guided Step Left + Interactive Safe Phone Simulator Right -->
+<div id="lesson-stage-container" class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <div class="ds-card">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-3 border-bottom">
+                <span id="step-counter" class="badge rounded-pill px-3 py-2 fw-bold"
+                      style="background-color: var(--ds-primary); color: #FFFFFF; font-size: 0.95em;">
+                </span>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="read-step-btn" class="btn-saathi btn-saathi-outline">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> {{ ui.read_this_step }}
+                    </button>
+                    <button type="button" class="a11y-btn saathi-ctrl-pause d-none">
+                        <i class="fa-solid fa-pause" aria-hidden="true"></i> {{ ui.pause_voice }}
+                    </button>
+                    <button type="button" class="a11y-btn saathi-ctrl-resume d-none">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> {{ ui.resume_voice }}
+                    </button>
+                    <button type="button" id="lesson-repeat-btn" class="a11y-btn saathi-ctrl-repeat d-none">
+                        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> {{ ui.repeat_voice }}
+                    </button>
+                    <button type="button" id="slower-voice-btn" class="a11y-btn" title="{{ ui.slow_voice }}">
+                        <i class="fa-solid fa-gauge-simple" aria-hidden="true"></i>
+                        <span id="voice-speed-label">{% if learner.speech_rate < 0.95 %}{{ ui.slow_voice }}{% else %}{{ ui.normal_voice }}{% endif %}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Step Pills + Progress Bar -->
+            <div id="step-pills" class="d-flex flex-wrap gap-2 mb-3" role="tablist" aria-label="{{ ui.step_progress_label }}"></div>
+            <div class="saathi-progress mb-4" aria-hidden="true">
+                <div id="step-progress-bar" class="saathi-progress-bar" style="width: 33%;"></div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div id="step-visual-badge" class="module-icon-box theme-navy mb-0 flex-shrink-0" style="width: 58px; height: 58px; font-size: 1.4rem;">
+                    <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i>
+                </div>
+                <h2 id="step-title" class="mb-0"></h2>
+            </div>
+            <div id="step-illustration-box" class="mb-4 p-3 rounded-4 text-center"
+                 style="background: linear-gradient(135deg, #F4F7FF 0%, #FFFFFF 100%); border: 1px solid var(--ds-border);"
+                 aria-hidden="true"></div>
+            <p id="step-body" class="mb-4" style="font-size: 1.12em; line-height: 1.7;"></p>
+
+            <div class="saathi-tip-box mb-4">
+                <h3 class="h4 mb-1"><i class="fa-solid fa-lightbulb me-2" aria-hidden="true"></i>{{ ui.helpful_tip }}</h3>
+                <p id="step-tip" class="mb-0"></p>
+            </div>
+
+            <!-- Step Navigation Buttons -->
+            <div class="d-flex flex-wrap justify-content-between gap-3 pt-2">
+                <button type="button" id="prev-step-btn" class="btn-saathi btn-saathi-outline" disabled>
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ ui.previous_step }}
+                </button>
+                <button type="button" id="next-step-btn" class="btn-saathi btn-saathi-primary">
+                    <span>{{ ui.next_step }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="open-quiz-btn" class="btn-saathi btn-saathi-success d-none">
+                    <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> {{ ui.take_quick_quiz }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Safe Practice Phone Simulator -->
+    <div class="col-lg-5">
+        <div class="ds-card text-center">
+            <h2 class="h3 mb-2"><i class="fa-solid fa-mobile-screen me-2 text-primary" aria-hidden="true"></i>{{ ui.safe_practice_phone }}</h2>
+            <p id="sim-prompt" class="ds-muted mb-3">{{ ui.safe_practice_note }}</p>
+
+            <div class="phone-sim-frame text-start">
+                <div class="d-flex justify-content-between px-2 pb-2" style="font-size: 0.78em; opacity: 0.9;">
+                    <span>9:30 AM</span>
+                    <span><i class="fa-solid fa-wifi me-1" aria-hidden="true"></i> <i class="fa-solid fa-battery-three-quarters" aria-hidden="true"></i></span>
+                </div>
+                <div id="phone-sim-screen" class="phone-sim-screen">
+                    <!-- Populated dynamically by lesson.js -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gentle Quiz Section -->
+<section id="lesson-quiz-section" class="ds-card mt-4 d-none" aria-label="{{ ui.quick_practice_check }}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-3 border-bottom">
+        <div>
+            <h2 class="mb-1"><i class="fa-solid fa-star me-2 text-warning" aria-hidden="true"></i>{{ ui.quick_practice_check }}</h2>
+            <p class="mb-0 saathi-muted">{{ ui.quiz_sub }}</p>
+        </div>
+        <button type="button" id="back-to-steps-btn" class="btn-saathi btn-saathi-outline">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ ui.back_to_steps }}
+        </button>
+    </div>
+
+    <div id="quiz-questions-container"></div>
+
+    <div class="d-flex flex-wrap gap-3 mt-3">
+        <button type="button" id="submit-quiz-btn" class="btn-saathi btn-saathi-success">
+            <i class="fa-solid fa-check-double" aria-hidden="true"></i> {{ ui.check_answers }}
+        </button>
+    </div>
+
+    <div id="quiz-result-box" class="mt-4 d-none" role="status" aria-live="polite"></div>
+</section>
+
+<script id="lesson-data-json" type="application/json">
+{{ {
+    "id": lesson.id,
+    "slug": lesson.slug,
+    "title": lesson.title,
+    "summary": lesson.summary,
+    "module_slug": lesson.module_slug,
+    "module_title": lesson.module_title,
+    "steps": lesson.steps,
+    "quiz": lesson.quiz,
+    "completed": lesson.completed
+}|tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lesson.js') }}"></script>
+{% endblock %}

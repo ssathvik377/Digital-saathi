@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.nav_profile }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="saathi-hero-card mb-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+    <div>
+        <h1 class="mb-1"><i class="fa-solid fa-circle-user me-2" aria-hidden="true"></i>{{ learner.name }}</h1>
+        <p class="mb-0">{{ ui.dashboard_sub }}</p>
+    </div>
+    <form action="{{ url_for('auth.logout') }}" method="POST" class="m-0">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-saathi btn-saathi-danger">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> {{ ui.nav_logout }}
+        </button>
+    </form>
+</div>
+
+<div class="row g-4">
+    <!-- Left: Profile Details & Learning / Certificate Summary -->
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <section class="saathi-card">
+            <h2 class="h3 mb-3"><i class="fa-solid fa-id-card me-2" aria-hidden="true"></i>{{ ui.profile_card_title }}</h2>
+            <p class="mb-2"><strong>{{ ui.full_name_label }}:</strong> {{ learner.name }}</p>
+            <p class="mb-2"><strong>{{ ui.profile_email }}</strong> {{ learner.email }}</p>
+            <p class="mb-2"><strong>{{ ui.profile_mobile }}</strong> {{ learner.mobile or ui.profile_not_provided }}</p>
+            <p class="mb-3"><strong>{{ ui.profile_language }}</strong> {{ ui.lang_native }}</p>
+            <div class="p-3 rounded-3 mb-3" style="background-color: var(--saathi-primary-soft); border: 2px solid var(--saathi-primary);">
+                <div class="fw-bold">{{ ui.kpi_course }}: {{ summary.overall_pct }}%</div>
+                <div>{{ ui.total_completed_label }}: {{ summary.completed_lessons }} / {{ summary.total_lessons }}</div>
+            </div>
+            <div class="p-3 rounded-3" style="background-color: {% if eligibility.eligible %}var(--saathi-green-soft){% else %}var(--saathi-amber-soft){% endif %}; border: 2px solid var(--saathi-border);">
+                <div class="fw-bold">{{ ui.cert_status_label_short }}</div>
+                {% if eligibility.eligible and eligibility.certificate %}
+                <p class="mb-2 fw-bold">{{ ui.cert_status_unlocked }} ({{ eligibility.certificate.certificate_id }})</p>
+                <a href="{{ url_for('main.download_certificate', download_token=eligibility.certificate.download_token) }}" class="btn-saathi btn-saathi-success w-100">
+                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> {{ ui.download_cert_btn }}
+                </a>
+                {% else %}
+                <p class="mb-2">{{ ui.cert_status_locked }}</p>
+                <a href="{{ url_for('main.progress_page') }}" class="btn-saathi btn-saathi-outline w-100">
+                    <i class="fa-solid fa-chart-line" aria-hidden="true"></i> {{ ui.nav_progress }}
+                </a>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+    <!-- Right: Edit Profile Form -->
+    <div class="col-lg-7">
+        <section class="saathi-card h-100">
+            <h2 class="h3 mb-3"><i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>{{ ui.profile_edit_title }}</h2>
+
+            {% if errors %}
+            <div class="verdict-danger mb-3" role="alert">
+                <ul class="mb-0 fw-bold">
+                    {% for err in errors %}
+                    <li>{{ err }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('main.profile_page') }}" novalidate>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="prof-name" class="form-label fw-bold">{{ ui.full_name_label }}</label>
+                    <input type="text" id="prof-name" name="full_name" class="form-control form-control-lg" required
+                           value="{{ learner.name }}"
+                           style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px;">
+                </div>
+
+                <div class="mb-3">
+                    <label for="prof-email" class="form-label fw-bold">{{ ui.email_label }}</label>
+                    <input type="email" id="prof-email" class="form-control form-control-lg" value="{{ learner.email }}" disabled
+                           style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px;">
+                </div>
+
+                <div class="mb-3">
+                    <label for="prof-mobile" class="form-label fw-bold">{{ ui.mobile_label }}</label>
+                    <input type="tel" id="prof-mobile" name="mobile" class="form-control form-control-lg"
+                           value="{{ learner.mobile or '' }}" placeholder="{{ ui.mobile_placeholder }}"
+                           style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px;">
+                </div>
+
+                <div class="mb-4">
+                    <label for="prof-lang" class="form-label fw-bold">{{ ui.preferred_lang_label }}</label>
+                    <select id="prof-lang" name="preferred_language" class="form-select form-select-lg fw-bold"
+                            style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px;">
+                        {% for lang in languages %}
+                        <option value="{{ lang.code }}" {% if learner.language == lang.code %}selected{% endif %}>
+                            {{ lang.native_name }} ({{ lang.english_name }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-saathi btn-saathi-primary w-100">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ ui.save_profile_btn }}
+                </button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

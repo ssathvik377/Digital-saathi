@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.all_modules_title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">{{ ui.all_modules_title }}</h1>
+        <p class="mb-0 saathi-muted">{{ ui.all_modules_sub }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn-saathi btn-saathi-primary open-voice-mic-trigger">
+            <i class="fa-solid fa-microphone" aria-hidden="true"></i> {{ ui.home_voice_mic_btn }}
+        </button>
+        <button type="button" class="btn-saathi btn-saathi-outline speak-target-btn"
+                data-speak-text="{{ ui.all_modules_title }}. {{ ui.all_modules_sub }}">
+            <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.read_list_aloud }}
+        </button>
+    </div>
+</div>
+
+<div class="d-flex flex-column gap-4">
+    {% for mod in modules %}
+    <section class="saathi-card">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
+            <div class="d-flex align-items-center gap-3">
+                <div class="module-icon-box theme-{{ mod.color_theme }}">
+                    <i class="{{ mod.icon }}" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <h2 class="mb-1">{{ mod.sort_order }}. {{ mod.title }}</h2>
+                    <p class="mb-0 saathi-muted">{{ mod.subtitle }}</p>
+                </div>
+            </div>
+            <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: var(--saathi-green-soft); color: var(--saathi-green); border: 2px solid var(--saathi-green); font-size: 0.95em;">
+                {{ mod.completed_lessons }} / {{ mod.total_lessons }} {{ ui.done_suffix }}
+            </span>
+        </div>
+
+        <div class="row g-3">
+            {% for lesson in mod.lessons %}
+            <div class="col-md-6">
+                <div class="p-3 rounded-4 border border-2 d-flex flex-column justify-content-between h-100" style="border-color: var(--saathi-border) !important; background-color: var(--saathi-surface-alt);">
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                            <span class="fw-bold saathi-muted"><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>{{ lesson.duration_minutes }} {{ ui.mins_short }}</span>
+                            {% if lesson.completed %}
+                            <span class="badge px-3 py-2" style="background-color: var(--saathi-green); color: #FFFFFF;">
+                                <i class="fa-solid fa-check me-1" aria-hidden="true"></i> {{ ui.completed_badge }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <h3 class="mb-0">{{ lesson.title }}</h3>
+                    </div>
+                    <a href="{{ url_for('main.lesson_view', slug=lesson.slug) }}" class="btn-saathi {% if lesson.completed %}btn-saathi-outline{% else %}btn-saathi-primary{% endif %} w-100">
+                        <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
+                        {% if lesson.completed %}{{ ui.review_lesson }}{% else %}{{ ui.start_lesson }}{% endif %}
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

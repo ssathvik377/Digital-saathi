@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.brand_title }} – {{ ui.auth_tab_login }} / {{ ui.auth_tab_register }}{% endblock %}
+
+{% block content %}
+<div class="auth-first-screen-wrap">
+    <div class="auth-shell">
+        <div class="row g-0 align-items-stretch">
+            <!-- LEFT SECTION: Branding, Tagline, Welcome Copy, Indian Elder Illustration & Decorative Elements -->
+            <div class="col-lg-5 auth-brand-pane d-flex flex-column justify-content-between">
+                <div class="auth-deco-ring" aria-hidden="true"></div>
+
+                <div class="position-relative" style="z-index: 1;">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="saathi-brand-badge" style="width: 58px; height: 58px; background: #FFFFFF; color: #173B80; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);">
+                            <i class="fa-solid fa-hands-holding-circle fa-lg" aria-hidden="true"></i>
+                        </span>
+                        <div>
+                            <div class="h3 mb-0 text-white fw-bold" style="letter-spacing: 0.04em;">{{ ui.auth_brand_upper }}</div>
+                            <div class="fw-bold mt-1" style="color: #F4A261;">{{ ui.auth_tagline }}</div>
+                        </div>
+                    </div>
+
+                    <h1 class="h2 mb-3 text-white">{{ ui.auth_welcome_title }}</h1>
+                    <p class="mb-4" style="color: #F4F7FF; opacity: 0.96; line-height: 1.6;">
+                        {{ ui.auth_platform_desc }}
+                    </p>
+
+                    <!-- Custom Editorial SVG Illustration: Elderly Indian Person Confidently Using a Smartphone -->
+                    <div class="text-center my-3" aria-hidden="true">
+                        <svg viewBox="0 0 380 250" width="100%" style="max-width: 340px;" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Soft decorative backdrop card -->
+                            <rect x="10" y="10" width="360" height="230" rx="26" fill="rgba(239, 246, 255, 0.12)" stroke="rgba(255, 255, 255, 0.28)" stroke-width="2"/>
+                            <!-- Decorative geometric dots -->
+                            <circle cx="44" cy="40" r="5" fill="#F4A261" opacity="0.85"/>
+                            <circle cx="62" cy="40" r="3.5" fill="#EFF6FF" opacity="0.65"/>
+                            <circle cx="336" cy="206" r="18" fill="rgba(244, 162, 97, 0.25)"/>
+                            <circle cx="110" cy="128" r="68" fill="rgba(239, 246, 255, 0.14)"/>
+
+                            <!-- Dignified Elderly Indian Learner -->
+                            <!-- Shoulders / Traditional Kurta & Soft Orange Shawl -->
+                            <path d="M52 214 C52 162, 168 162, 168 214 L168 238 L52 238 Z" fill="#EFF6FF"/>
+                            <path d="M62 174 C76 164, 144 164, 158 174 L146 238 L74 238 Z" fill="#F4A261"/>
+                            <path d="M84 168 C96 178, 124 178, 136 168 L136 238 L84 238 Z" fill="#FFFFFF"/>
+
+                            <!-- Head & Silver Hair -->
+                            <circle cx="110" cy="112" r="34" fill="#DDA075" stroke="#FFFFFF" stroke-width="2.5"/>
+                            <path d="M76 106 C76 74, 144 74, 144 106 C132 88, 88 88, 76 106 Z" fill="#F1F5F9"/>
+                            <circle cx="110" cy="76" r="11" fill="#E2E8F0"/>
+                            <!-- Gentle forehead tilak & round eyeglasses -->
+                            <circle cx="110" cy="96" r="2.5" fill="#F4A261"/>
+                            <circle cx="97" cy="112" r="8" fill="none" stroke="#173B80" stroke-width="2.4"/>
+                            <circle cx="123" cy="112" r="8" fill="none" stroke="#173B80" stroke-width="2.4"/>
+                            <line x1="105" y1="112" x2="115" y2="112" stroke="#173B80" stroke-width="2.2"/>
+                            <circle cx="97" cy="112" r="2" fill="#173B80"/>
+                            <circle cx="123" cy="112" r="2" fill="#173B80"/>
+                            <!-- Warm smile -->
+                            <path d="M99 127 Q110 135 121 127" fill="none" stroke="#7C2D12" stroke-width="2.6" stroke-linecap="round"/>
+
+                            <!-- Supportive Hand Holding Smartphone -->
+                            <ellipse cx="182" cy="186" rx="18" ry="12" fill="#DDA075" stroke="#FFFFFF" stroke-width="2"/>
+
+                            <!-- Modern Accessible Smartphone -->
+                            <rect x="192" y="34" width="150" height="190" rx="22" fill="#173B80" stroke="#FFFFFF" stroke-width="3"/>
+                            <rect x="202" y="46" width="130" height="164" rx="14" fill="#F4F7FF"/>
+                            <rect x="248" y="51" width="38" height="5" rx="2.5" fill="#CBD5E1"/>
+
+                            <!-- App Cards Inside Phone Screen -->
+                            <rect x="212" y="64" width="110" height="36" rx="10" fill="#2563EB"/>
+                            <circle cx="230" cy="82" r="9" fill="#F4A261"/>
+                            <path d="M226 82 L229 85 L234 79" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                            <rect x="246" y="76" width="64" height="6" rx="3" fill="#FFFFFF"/>
+                            <rect x="246" y="86" width="44" height="5" rx="2.5" fill="#DBEAFE"/>
+
+                            <rect x="212" y="108" width="51" height="54" rx="10" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="1.5"/>
+                            <circle cx="237" cy="128" r="11" fill="#F4F7FF"/>
+                            <path d="M233 128 L242 128 M237 123 L237 133" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+                            <rect x="222" y="146" width="30" height="6" rx="3" fill="#173B80"/>
+
+                            <rect x="271" y="108" width="51" height="54" rx="10" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="1.5"/>
+                            <circle cx="296" cy="128" r="11" fill="#FFF3E8"/>
+                            <circle cx="296" cy="128" r="5" fill="#F4A261"/>
+                            <rect x="281" y="146" width="30" height="6" rx="3" fill="#2563EB"/>
+
+                            <!-- Voice & Check pill inside phone -->
+                            <rect x="212" y="170" width="110" height="28" rx="14" fill="#F4A261"/>
+                            <rect x="234" y="181" width="66" height="6" rx="3" fill="#FFFFFF"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 pt-3 border-top border-white border-opacity-25 position-relative" style="z-index: 1;">
+                    <span class="auth-trust-pill"><i class="fa-solid fa-language" aria-hidden="true"></i> {{ ui.auth_trust_langs }}</span>
+                    <span class="auth-trust-pill"><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> {{ ui.auth_trust_voice }}</span>
+                    <span class="auth-trust-pill"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> {{ ui.auth_trust_safe }}</span>
+                </div>
+            </div>
+
+            <!-- RIGHT SECTION: Language Selector + LOGIN / REGISTER Tabs & Forms -->
+            <div class="col-lg-7 auth-form-pane">
+                <!-- Clearly Visible 6-Language Selector -->
+                <div class="auth-lang-strip mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <span class="fw-bold" style="color: #173B80; font-size: 0.92em;">
+                            <i class="fa-solid fa-globe me-1 text-primary" aria-hidden="true"></i> {{ ui.choose_language_heading }}
+                        </span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2" role="navigation" aria-label="{{ ui.choose_language_heading }}">
+                        {% for lang in languages %}
+                        <a href="{{ url_for('main.set_language_route', lang_code=lang.code) }}"
+                           class="auth-lang-pill {% if learner.language == lang.code %}is-active{% endif %}">
+                            {{ lang.native_name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- LOGIN | REGISTER Tabs -->
+                <div class="auth-tabs-bar mb-4" role="tablist" aria-label="Authentication Tabs">
+                    <button type="button" id="tab-btn-login"
+                            class="auth-tab-btn {% if active_tab != 'register' %}is-active{% endif %}"
+                            role="tab" aria-selected="{{ 'true' if active_tab != 'register' else 'false' }}"
+                            aria-controls="pane-login">
+                        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> {{ ui.auth_tab_login }}
+                    </button>
+                    <button type="button" id="tab-btn-register"
+                            class="auth-tab-btn {% if active_tab == 'register' %}is-active{% endif %}"
+                            role="tab" aria-selected="{{ 'true' if active_tab == 'register' else 'false' }}"
+                            aria-controls="pane-register">
+                        <i class="fa-solid fa-user-plus" aria-hidden="true"></i> {{ ui.auth_tab_register }}
+                    </button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <div id="pane-login" role="tabpanel" aria-labelledby="tab-btn-login"
+                     class="auth-pane-panel {% if active_tab == 'register' %}d-none{% endif %}">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <h2 class="mb-0" style="color: #173B80;">{{ ui.login_title }}</h2>
+                        <button type="button" class="a11y-btn speak-target-btn" data-speak-text="{{ ui.login_title }}. {{ ui.login_sub }}">
+                            <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_btn }}
+                        </button>
+                    </div>
+                    <p class="ds-muted mb-4">{{ ui.login_sub }}</p>
+
+                    {% if next_url and not login_errors %}
+                    <div class="saathi-tip-box mb-4 fw-bold" role="status">
+                        <i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i> {{ ui.login_required_msg }}
+                    </div>
+                    {% endif %}
+
+                    {% if login_errors %}
+                    <div class="verdict-danger mb-4" role="alert">
+                        <ul class="mb-0 fw-bold">
+                            {% for err in login_errors %}
+                            <li>{{ err }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{{ url_for('auth.login', next=next_url) }}" novalidate>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="next" value="{{ next_url }}">
+
+                        <div class="mb-3">
+                            <label for="login-email" class="form-label fw-bold" style="color: #173B80;">
+                                <i class="fa-solid fa-envelope me-1" style="color: #2563EB;" aria-hidden="true"></i> {{ ui.email_label }}
+                            </label>
+                            <input type="email" id="login-email" name="email" class="form-control form-control-lg auth-input" required
+                                   value="{{ login_email }}" placeholder="{{ ui.email_placeholder }}" autocomplete="email">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="login-password" class="form-label fw-bold" style="color: #173B80;">
+                                <i class="fa-solid fa-lock me-1" style="color: #2563EB;" aria-hidden="true"></i> {{ ui.password_label }}
+                            </label>
+                            <div class="input-group">
+                                <input type="password" id="login-password" name="password" class="form-control form-control-lg auth-input" required
+                                       autocomplete="current-password" style="border-radius: 14px 0 0 14px !important;">
+                                <button type="button" class="auth-btn-eye toggle-password-btn" data-target="#login-password"
+                                        aria-label="{{ ui.show_password }}">
+                                    <i class="fa-solid fa-eye" aria-hidden="true"></i> <span>{{ ui.show_password }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                            <div class="form-check d-flex align-items-center">
+                                <input class="form-check-input" type="checkbox" id="remember-me" name="remember_me"
+                                       {% if remember_checked %}checked{% endif %}
+                                       style="width: 24px; height: 24px; margin-right: 10px; border-color: #2563EB;">
+                                <label class="form-check-label fw-bold" for="remember-me" style="color: #173B80;">{{ ui.remember_me }}</label>
+                            </div>
+                            <a href="{{ url_for('auth.forgot_password') }}" class="fw-bold text-decoration-none" style="color: #2563EB;">
+                                {{ ui.forgot_password_link }}
+                            </a>
+                        </div>
+
+                        <button type="submit" class="auth-btn-submit w-100 mb-3">
+                            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> {{ ui.login_btn }}
+                        </button>
+                    </form>
+
+                    <div class="text-center pt-3 border-top">
+                        <span class="me-2 ds-muted">{{ ui.new_here }}</span>
+                        <button type="button" class="btn btn-link fw-bold p-0 text-decoration-none switch-to-register-btn"
+                                style="font-size: 1em; color: #2563EB;">
+                            {{ ui.create_account_link }}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- REGISTER FORM -->
+                <div id="pane-register" role="tabpanel" aria-labelledby="tab-btn-register"
+                     class="auth-pane-panel {% if active_tab != 'register' %}d-none{% endif %}">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <h2 class="mb-0" style="color: #173B80;">{{ ui.register_title }}</h2>
+                        <button type="button" class="a11y-btn speak-target-btn" data-speak-text="{{ ui.register_title }}. {{ ui.register_sub }}">
+                            <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_btn }}
+                        </button>
+                    </div>
+                    <p class="ds-muted mb-4">{{ ui.register_sub }}</p>
+
+                    {% if reg_errors %}
+                    <div class="verdict-danger mb-4" role="alert">
+                        <ul class="mb-0 fw-bold">
+                            {% for err in reg_errors %}
+                            <li>{{ err }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label for="reg-name" class="form-label fw-bold" style="color: #173B80;">
+                                <i class="fa-solid fa-user me-1" style="color: #2563EB;" aria-hidden="true"></i> {{ ui.full_name_label }}
+                            </label>
+                            <input type="text" id="reg-name" name="full_name" class="form-control form-control-lg auth-input" required
+                                   value="{{ reg_form_data.full_name }}" placeholder="{{ ui.full_name_placeholder }}" autocomplete="name">
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="reg-email" class="form-label fw-bold" style="color: #173B80;">
+                                    <i class="fa-solid fa-envelope me-1" style="color: #2563EB;" aria-hidden="true"></i> {{ ui.email_label }}
+                                </label>
+                                <input type="email" id="reg-email" name="email" class="form-control form-control-lg auth-input" required
+                                       value="{{ reg_form_data.email }}" placeholder="{{ ui.email_placeholder }}" autocomplete="email">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="reg-mobile" class="form-label fw-bold" style="color: #173B80;">
+                                    <i class="fa-solid fa-phone me-1" style="color: #F4A261;" aria-hidden="true"></i> {{ ui.mobile_label }}
+                                </label>
+                                <input type="tel" id="reg-mobile" name="mobile" class="form-control form-control-lg auth-input"
+                                       value="{{ reg_form_data.mobile }}" placeholder="{{ ui.mobile_placeholder }}" autocomplete="tel">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reg-lang" class="form-label fw-bold" style="color: #173B80;">
+                                <i class="fa-solid fa-language me-1" style="color: #2563EB;" aria-hidden="true"></i> {{ ui.preferred_lang_label }}
+                            </label>
+                            <select id="reg-lang" name="preferred_language" class="form-select form-select-lg fw-bold auth-input">
+                                {% for lang in languages %}
+                                <option value="{{ lang.code }}" {% if reg_form_data.preferred_language == lang.code %}selected{% endif %}>
+                                    {{ lang.native_name }} ({{ lang.english_name }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="reg-password" class="form-label fw-bold" style="color: #173B80;">
+                                    <i class="fa-solid fa-lock me-1" style="color: #2563EB;" aria-hidden="true"></i> {{ ui.password_label }}
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" id="reg-password" name="password" class="form-control form-control-lg auth-input" required
+                                           autocomplete="new-password" style="border-radius: 14px 0 0 14px !important;">
+                                    <button type="button" class="auth-btn-eye toggle-password-btn" data-target="#reg-password"
+                                            aria-label="{{ ui.show_password }}">
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i> <span>{{ ui.show_password }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="reg-confirm" class="form-label fw-bold" style="color: #173B80;">
+                                    <i class="fa-solid fa-shield-halved me-1" style="color: #2563EB;" aria-hidden="true"></i> {{ ui.confirm_password_label }}
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" id="reg-confirm" name="confirm_password" class="form-control form-control-lg auth-input" required
+                                           autocomplete="new-password" style="border-radius: 14px 0 0 14px !important;">
+                                    <button type="button" class="auth-btn-eye toggle-password-btn" data-target="#reg-confirm"
+                                            aria-label="{{ ui.show_password }}">
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i> <span>{{ ui.show_password }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="auth-btn-submit w-100 mb-3">
+                            <i class="fa-solid fa-user-check" aria-hidden="true"></i> {{ ui.register_btn }}
+                        </button>
+                    </form>
+
+                    <div class="text-center pt-3 border-top">
+                        <span class="me-2 ds-muted">{{ ui.already_have_account }}</span>
+                        <button type="button" class="btn btn-link fw-bold p-0 text-decoration-none switch-to-login-btn"
+                                style="font-size: 1em; color: #2563EB;">
+                            {{ ui.login_here }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

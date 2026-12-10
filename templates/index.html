@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.nav_home }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+{% set remaining_lessons = summary.total_lessons - summary.completed_lessons %}
+{% set card_themes = ['navy', 'green', 'teal', 'amber', 'crimson', 'violet'] %}
+
+<!-- HERO SECTION -->
+<section class="hero-stage mb-5">
+    <div class="row g-4 align-items-center position-relative" style="z-index: 2;">
+        <div class="col-lg-7">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill fw-bold mb-3"
+                 style="background-color: rgba(51, 70, 168, 0.10); color: var(--ds-primary); font-size: 0.9em;">
+                <i class="fa-solid fa-sparkles" aria-hidden="true"></i>
+                <span>{{ ui.tagline }}</span>
+            </div>
+
+            <h1 class="mb-3">{{ ui.hero_new_heading }}</h1>
+            <p class="mb-4 ds-muted" style="font-size: 1.12em;">{{ ui.hero_new_sub }}</p>
+
+            <div class="d-flex flex-wrap gap-3">
+                {% if next_lesson %}
+                <a href="{{ url_for('main.lesson_view', slug=next_lesson.slug) }}" class="btn-saathi btn-saathi-primary">
+                    <i class="fa-solid fa-circle-play" aria-hidden="true"></i> {{ ui.start_learning_btn }}
+                </a>
+                {% else %}
+                <a href="{{ url_for('main.lessons_catalog') }}" class="btn-saathi btn-saathi-primary">
+                    <i class="fa-solid fa-circle-play" aria-hidden="true"></i> {{ ui.start_learning_btn }}
+                </a>
+                {% endif %}
+                <a href="{{ url_for('main.voice_page') }}" class="btn-saathi btn-saathi-outline">
+                    <i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> {{ ui.meet_voice_assistant_btn }}
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-5 text-center" aria-hidden="true">
+            <svg viewBox="0 0 400 260" width="100%" style="max-width: 380px;" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#3346A8"/>
+                        <stop offset="100%" stop-color="#5268E8"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="210" cy="130" r="112" fill="rgba(82, 104, 232, 0.10)"/>
+                <circle cx="320" cy="60" r="28" fill="rgba(244, 162, 97, 0.28)"/>
+                <!-- Confident Senior Citizen Illustration -->
+                <circle cx="146" cy="96" r="29" fill="#FDE68A" stroke="#20243A" stroke-width="2.5"/>
+                <path d="M117 92 C117 64, 175 64, 175 92 C164 76, 128 76, 117 92 Z" fill="#E5E7EB" stroke="#4B5563" stroke-width="1.5"/>
+                <circle cx="136" cy="96" r="6.5" fill="none" stroke="#20243A" stroke-width="2"/>
+                <circle cx="156" cy="96" r="6.5" fill="none" stroke="#20243A" stroke-width="2"/>
+                <line x1="142.5" y1="96" x2="149.5" y2="96" stroke="#20243A" stroke-width="2"/>
+                <path d="M136 110 Q146 118 156 110" fill="none" stroke="#20243A" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M102 178 C102 138, 190 138, 190 178 L190 232 L102 232 Z" fill="url(#heroGrad)"/>
+                <!-- Smartphone Held Confidently -->
+                <rect x="206" y="54" width="128" height="178" rx="22" fill="#20243A" stroke="#3346A8" stroke-width="3"/>
+                <rect x="215" y="68" width="110" height="150" rx="14" fill="#FFFFFF"/>
+                <rect x="225" y="82" width="90" height="34" rx="10" fill="#E8F6F0"/>
+                <circle cx="242" cy="99" r="9" fill="#369B76"/>
+                <path d="M238 99 L241 102 L246 96" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                <rect x="256" y="94" width="48" height="9" rx="4.5" fill="#369B76"/>
+                <rect x="225" y="126" width="90" height="36" rx="10" fill="#EEF0FA"/>
+                <circle cx="242" cy="144" r="9" fill="#3346A8"/>
+                <rect x="256" y="139" width="48" height="9" rx="4.5" fill="#5268E8"/>
+                <rect x="225" y="172" width="90" height="34" rx="10" fill="#FFF3E8"/>
+                <circle cx="242" cy="189" r="9" fill="#F4A261"/>
+                <rect x="256" y="184" width="48" height="9" rx="4.5" fill="#B45309"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<!-- SIX VISUALLY DISTINCT LEARNING CATEGORY CARDS -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 class="mb-0">{{ ui.choose_topic }}</h2>
+    <a href="{{ url_for('main.lessons_catalog') }}" class="btn-saathi btn-saathi-outline">
+        <i class="fa-solid fa-layer-group" aria-hidden="true"></i> {{ ui.explore_lessons_btn }}
+    </a>
+</div>
+
+<div class="row g-4 mb-5">
+    {% for mod in modules %}
+    {% set theme_cls = card_themes[(loop.index0) % 6] %}
+    <div class="col-md-6 col-lg-4">
+        <article class="ds-card ds-card-hover h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                    <div class="module-icon-box theme-{{ theme_cls }}">
+                        <i class="{{ mod.icon }}" aria-hidden="true"></i>
+                    </div>
+                    <span class="badge rounded-pill px-3 py-2 fw-bold"
+                          style="background-color: var(--ds-surface-soft); color: var(--ds-primary);">
+                        {{ mod.total_lessons }} {% if mod.total_lessons == 1 %}{{ ui.lesson_singular }}{% else %}{{ ui.lessons_word }}{% endif %}
+                    </span>
+                </div>
+                <h3 class="mb-2">{{ mod.title }}</h3>
+                <p class="ds-muted mb-3">{{ mod.subtitle }}</p>
+            </div>
+
+            <div>
+                <div class="d-flex justify-content-between fw-bold mb-1" style="font-size: 0.9em;">
+                    <span>{{ mod.completed_lessons }} / {{ mod.total_lessons }} {{ ui.done_suffix }}</span>
+                    <span>{{ mod.completion_pct }}%</span>
+                </div>
+                <div class="saathi-progress mb-3">
+                    <div class="saathi-progress-bar" style="width: {{ mod.completion_pct }}%;"></div>
+                </div>
+
+                <a href="{{ url_for('main.module_detail', slug=mod.slug) }}" class="btn-saathi btn-saathi-primary w-100">
+                    <span>{{ ui.explore_lessons_btn }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </article>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- LEARNING DASHBOARD OVERVIEW -->
+<section aria-label="{{ ui.dashboard_title }}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="mb-0">{{ ui.dashboard_welcome.format(name=learner.name) }}</h2>
+        <a href="{{ url_for('main.progress_page') }}" class="btn-saathi btn-saathi-outline">
+            <i class="fa-solid fa-chart-line" aria-hidden="true"></i> {{ ui.nav_progress }}
+        </a>
+    </div>
+
+    <!-- 4 Statistics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="ds-card text-center h-100">
+                <div class="ds-stat-icon mx-auto" style="background-color: var(--ds-success-soft); color: var(--ds-success);">
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                </div>
+                <div class="h1 mb-1">{{ summary.completed_lessons }}</div>
+                <div class="fw-bold ds-muted">{{ ui.total_completed_label }}</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="ds-card text-center h-100">
+                <div class="ds-stat-icon mx-auto" style="background-color: var(--ds-surface-soft); color: var(--ds-primary);">
+                    <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+                </div>
+                <div class="h1 mb-1">{{ remaining_lessons }}</div>
+                <div class="fw-bold ds-muted">{{ ui.total_remaining_label }}</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="ds-card text-center h-100">
+                <div class="ds-stat-icon mx-auto" style="background-color: var(--ds-accent-soft); color: var(--ds-warning);">
+                    <i class="fa-solid fa-percent" aria-hidden="true"></i>
+                </div>
+                <div class="h1 mb-1">{{ summary.overall_pct }}%</div>
+                <div class="fw-bold ds-muted">{{ ui.kpi_course }}</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="ds-card text-center h-100">
+                <div class="ds-stat-icon mx-auto" style="background-color: #EDE9FE; color: #6D28D9;">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                </div>
+                <div class="h1 mb-1">{{ eligibility.completed_categories }}/{{ eligibility.total_categories }}</div>
+                <div class="fw-bold ds-muted">{{ ui.completed_categories_label }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Continue Learning + Daily Tip -->
+        <div class="col-lg-6 d-flex flex-column gap-4">
+            {% if next_lesson %}
+            <div class="ds-card" style="border-left: 6px solid var(--ds-primary);">
+                <span class="fw-bold ds-muted text-uppercase" style="font-size: 0.82em;">{{ ui.recommended_next }}</span>
+                <h3 class="mt-1 mb-1">{{ next_lesson.title }}</h3>
+                <p class="ds-muted mb-3">{{ next_lesson.module_title }} &bull; {{ next_lesson.duration_minutes }} {{ ui.minutes }}</p>
+                <a href="{{ url_for('main.lesson_view', slug=next_lesson.slug) }}" class="btn-saathi btn-saathi-primary">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i> {{ ui.continue_learning_cta }}
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="saathi-tip-box">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <h3 class="mb-0"><i class="fa-solid fa-lightbulb me-2" aria-hidden="true"></i>{{ ui.todays_tip }}</h3>
+                    <button type="button" class="a11y-btn speak-target-btn" data-speak-text="{{ ui.todays_tip }}. {{ daily_tip }}">
+                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_btn }}
+                    </button>
+                </div>
+                <p class="mb-0">{{ daily_tip }}</p>
+            </div>
+        </div>
+
+        <!-- Recent Activities + Certificate Achievement Card -->
+        <div class="col-lg-6 d-flex flex-column gap-4">
+            <div class="ds-card">
+                <h3 class="mb-3"><i class="fa-solid fa-clock-rotate-left me-2 text-primary" aria-hidden="true"></i>{{ ui.recent_activities }}</h3>
+                {% if summary.recent_activities %}
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                    {% for act in summary.recent_activities %}
+                    <li class="p-2 px-3 rounded-3 d-flex justify-content-between align-items-center"
+                        style="background-color: var(--ds-surface-soft);">
+                        <span class="fw-semibold">{{ act.description }}</span>
+                        <span class="badge rounded-pill px-2 py-1" style="background-color: var(--ds-success); color: #FFFFFF;">+{{ act.points }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="ds-muted mb-0">{{ ui.no_activities_yet }}</p>
+                {% endif %}
+            </div>
+
+            <div class="ds-card" style="background: linear-gradient(135deg, #EEF1FC 0%, #FFFFFF 100%);">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="ds-stat-icon mb-0" style="background-color: var(--ds-success-soft); color: var(--ds-success);">
+                        <i class="fa-solid fa-award" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0">{{ ui.cert_eligibility_title }}</h3>
+                        <span class="ds-muted" style="font-size: 0.9em;">
+                            {{ ui.best_assessment_text.format(score=eligibility.best_assessment_pct) }}
+                        </span>
+                    </div>
+                </div>
+                {% if eligibility.eligible and eligibility.certificate %}
+                <a href="{{ url_for('main.download_certificate', download_token=eligibility.certificate.download_token) }}"
+                   class="btn-saathi btn-saathi-success w-100 mt-2">
+                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> {{ ui.download_cert_btn }}
+                </a>
+                {% else %}
+                <a href="{{ url_for('main.assessment_page') }}" class="btn-saathi btn-saathi-primary w-100 mt-2">
+                    <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> {{ ui.take_assessment_btn }}
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

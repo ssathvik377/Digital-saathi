@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.help_title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="saathi-hero-card mb-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+    <div>
+        <h1 class="mb-2"><i class="fa-solid fa-circle-question me-2" aria-hidden="true"></i>{{ ui.help_title }}</h1>
+        <p class="mb-0">{{ ui.help_sub }}</p>
+    </div>
+    <button type="button" class="btn-saathi btn-saathi-primary open-voice-mic-trigger">
+        <i class="fa-solid fa-microphone" aria-hidden="true"></i> {{ ui.home_voice_mic_btn }}
+    </button>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="saathi-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h3 mb-0">{{ ui.help_guide_heading }}</h2>
+                <button type="button" class="a11y-btn speak-target-btn"
+                        data-speak-text="{{ ui.help_guide_heading }}. {{ ui.help_step_1 }} {{ ui.help_step_2 }} {{ ui.help_step_3 }}">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_btn }}
+                </button>
+            </div>
+            <ol class="d-flex flex-column gap-3 mb-4 ps-3">
+                <li class="p-3 rounded-3" style="background-color: var(--saathi-surface-alt); border: 2px solid var(--saathi-border);">{{ ui.help_step_1 }}</li>
+                <li class="p-3 rounded-3" style="background-color: var(--saathi-surface-alt); border: 2px solid var(--saathi-border);">{{ ui.help_step_2 }}</li>
+                <li class="p-3 rounded-3" style="background-color: var(--saathi-surface-alt); border: 2px solid var(--saathi-border);">{{ ui.help_step_3 }}</li>
+            </ol>
+            <a href="{{ url_for('main.glossary_page') }}" class="btn-saathi btn-saathi-outline w-100">
+                <i class="fa-solid fa-spell-check" aria-hidden="true"></i> {{ ui.open_simple_words }}
+            </a>
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="saathi-card h-100">
+            <h2 class="h3 mb-2"><i class="fa-solid fa-phone-volume me-2 text-danger" aria-hidden="true"></i>{{ ui.helplines_title }}</h2>
+            <p class="saathi-muted mb-3">{{ ui.helplines_sub }}</p>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+                <li class="p-3 rounded-3" style="background-color: var(--saathi-crimson-soft); border: 2px solid var(--saathi-crimson);">
+                    <strong class="d-block">{{ ui.helpline_1930_title }}</strong>
+                    <span>{{ ui.helpline_1930_desc }}</span>
+                </li>
+                <li class="p-3 rounded-3" style="background-color: var(--saathi-primary-soft); border: 2px solid var(--saathi-primary);">
+                    <strong class="d-block">{{ ui.helpline_14567_title }}</strong>
+                    <span>{{ ui.helpline_14567_desc }}</span>
+                </li>
+                <li class="p-3 rounded-3" style="background-color: var(--saathi-amber-soft); border: 2px solid var(--saathi-amber);">
+                    <strong class="d-block">{{ ui.helpline_112_title }}</strong>
+                    <span>{{ ui.helpline_112_desc }}</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+</div>
+{% endblock %}

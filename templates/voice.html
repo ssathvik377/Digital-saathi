@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.nav_voice_assistant }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="hero-stage text-center mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <span class="badge rounded-pill px-3 py-2 fw-bold"
+                      style="background-color: rgba(51, 70, 168, 0.12); color: var(--ds-primary);">
+                    <i class="fa-solid fa-language me-1" aria-hidden="true"></i> {{ ui.voice_language_label }}
+                    <span id="page-voice-lang-badge">{{ languages|selectattr("code", "equalto", learner.voice_language)|map(attribute="native_name")|first }}</span>
+                </span>
+                <div class="d-inline-flex align-items-center gap-2">
+                    <label for="page-voice-lang-select" class="fw-bold mb-0">{{ ui.voice_language_label }}</label>
+                    <select id="page-voice-lang-select" class="form-select fw-bold ds-input" style="min-height: 46px; width: auto;">
+                        {% for lang in languages %}
+                        <option value="{{ lang.code }}" {% if learner.voice_language == lang.code %}selected{% endif %}>
+                            {{ lang.native_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <h1 class="mb-2">{{ ui.voice_panel_title }}</h1>
+            <p class="ds-muted mb-4 mx-auto" style="max-width: 620px;">{{ ui.voice_ai_subtitle }}</p>
+
+            <!-- Large Animated Microphone Orb -->
+            <div class="ai-mic-orb-wrap my-3">
+                <button type="button" id="page-mic-btn" class="ai-mic-orb" aria-label="{{ ui.start_speaking }}">
+                    <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                </button>
+            </div>
+            <p id="page-voice-status" class="fw-bold mt-3 mb-3">{{ ui.start_speaking }}</p>
+
+            <div id="page-voice-unavailable" class="saathi-tip-box text-start mb-3 d-none" role="status" aria-live="polite"></div>
+
+            <!-- Text Fallback Question Box -->
+            <form id="page-voice-form" class="row g-2 justify-content-center mt-2">
+                <div class="col-md-8">
+                    <label for="page-voice-input" class="visually-hidden">{{ ui.voice_input_label }}</label>
+                    <input type="text" id="page-voice-input" class="form-control ds-input"
+                           placeholder="{{ ui.voice_type_placeholder }}">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn-saathi btn-saathi-success w-100">
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {{ ui.voice_ask_btn }}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Assistant Response Card with Play, Pause, Resume, Repeat -->
+        <section id="page-response-card" class="ds-card mb-4 d-none" role="status" aria-live="polite"
+                 style="border-left: 6px solid var(--ds-primary);">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h3 mb-0"><i class="fa-solid fa-robot me-2 text-primary" aria-hidden="true"></i>{{ ui.voice_response_label }}</h2>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="a11y-btn saathi-ctrl-loading d-none" style="cursor: default; background: var(--ds-surface-soft); color: var(--ds-primary);">
+                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>{{ ui.voice_preparing }}</span>
+                    </span>
+                    <button type="button" id="page-play-resp-btn" class="a11y-btn">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> {{ ui.play_response_btn }}
+                    </button>
+                    <button type="button" class="a11y-btn saathi-ctrl-pause d-none">
+                        <i class="fa-solid fa-pause" aria-hidden="true"></i> {{ ui.pause_voice }}
+                    </button>
+                    <button type="button" class="a11y-btn saathi-ctrl-resume d-none">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> {{ ui.resume_voice }}
+                    </button>
+                    <button type="button" class="a11y-btn saathi-ctrl-repeat d-none">
+                        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> {{ ui.repeat_voice }}
+                    </button>
+                    <button type="button" class="a11y-btn saathi-ctrl-stop d-none">
+                        <i class="fa-solid fa-stop" aria-hidden="true"></i> {{ ui.stop_voice }}
+                    </button>
+                </div>
+            </div>
+            <p id="page-heard-text" class="ds-muted mb-2 d-none"></p>
+            <p id="page-response-text" class="mb-0 fw-bold" style="font-size: 1.15em;"></p>
+        </section>
+
+        <!-- Suggested Questions -->
+        <section class="ds-card">
+            <h2 class="h3 mb-3"><i class="fa-solid fa-lightbulb me-2 text-warning" aria-hidden="true"></i>{{ ui.suggested_questions_title }}</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="wifi">
+                        <i class="fa-solid fa-wifi text-primary" aria-hidden="true"></i> {{ ui.voice_cmd_wifi }}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="explain whatsapp">
+                        <i class="fa-brands fa-whatsapp text-success" aria-hidden="true"></i> {{ ui.voice_cmd_whatsapp }}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="how to use upi">
+                        <i class="fa-solid fa-indian-rupee-sign text-primary" aria-hidden="true"></i> {{ ui.voice_cmd_upi }}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="scam">
+                        <i class="fa-solid fa-shield-halved text-danger" aria-hidden="true"></i> {{ ui.voice_cmd_scam }}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="bigger">
+                        <i class="fa-solid fa-text-height text-primary" aria-hidden="true"></i> {{ ui.voice_cmd_bigger }}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="progress">
+                        <i class="fa-solid fa-chart-line text-success" aria-hidden="true"></i> {{ ui.voice_cmd_progress }}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="health">
+                        <i class="fa-solid fa-heart-pulse text-danger" aria-hidden="true"></i> {{ ui.voice_cmd_health }}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="shopping">
+                        <i class="fa-solid fa-bag-shopping text-warning" aria-hidden="true"></i> {{ ui.voice_cmd_shopping }}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="maps">
+                        <i class="fa-solid fa-map-location-dot text-primary" aria-hidden="true"></i> {{ ui.voice_cmd_maps }}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="cloud">
+                        <i class="fa-solid fa-cloud-arrow-up text-primary" aria-hidden="true"></i> {{ ui.voice_cmd_cloud }}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="a11y-btn w-100 justify-content-start page-suggested-btn" data-cmd="youtube">
+                        <i class="fa-solid fa-tv text-primary" aria-hidden="true"></i> {{ ui.voice_cmd_entertainment }}
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

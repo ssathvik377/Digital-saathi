@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.assessment_title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <a href="{{ url_for('main.dashboard') }}" class="btn-saathi btn-saathi-outline">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ ui.nav_dashboard }}
+    </a>
+    <button type="button" class="btn-saathi btn-saathi-primary open-voice-mic-trigger">
+        <i class="fa-solid fa-microphone" aria-hidden="true"></i> {{ ui.home_voice_mic_btn }}
+    </button>
+</div>
+
+<div class="saathi-hero-card mb-4">
+    <h1 class="mb-2"><i class="fa-solid fa-clipboard-check me-2" aria-hidden="true"></i>{{ ui.assessment_title }}</h1>
+    <p class="mb-2">{{ ui.assessment_sub }}</p>
+    <p class="mb-0 fw-bold">{{ ui.passing_rule_note }}</p>
+</div>
+
+<!-- One-Question-At-A-Time Assessment Card -->
+<section id="assessment-card" class="saathi-card">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-3 border-bottom">
+        <div>
+            <span id="assessment-counter" class="badge px-3 py-2 fw-bold me-2"
+                  style="background-color: var(--saathi-primary); color: #FFFFFF; font-size: 0.95em;"></span>
+            <span id="assessment-category" class="fw-bold saathi-muted"></span>
+        </div>
+        <button type="button" id="listen-question-btn" class="btn-saathi btn-saathi-outline">
+            <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_question }}
+        </button>
+    </div>
+
+    <div class="saathi-progress mb-4" aria-hidden="true">
+        <div id="assessment-progress-bar" class="saathi-progress-bar" style="width: 8%;"></div>
+    </div>
+
+    <h2 id="assessment-question-text" class="mb-4"></h2>
+    <div id="assessment-options-container" class="mb-3"></div>
+
+    <div id="assessment-error-msg" class="verdict-caution mb-3 fw-bold d-none" role="alert"></div>
+
+    <div class="d-flex flex-wrap justify-content-between gap-3 pt-2">
+        <button type="button" id="prev-q-btn" class="btn-saathi btn-saathi-outline" disabled>
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ ui.previous_question }}
+        </button>
+        <button type="button" id="next-q-btn" class="btn-saathi btn-saathi-primary">
+            <span>{{ ui.next_question }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="submit-assessment-btn" class="btn-saathi btn-saathi-success d-none">
+            <i class="fa-solid fa-check-double" aria-hidden="true"></i> {{ ui.submit_assessment }}
+        </button>
+    </div>
+</section>
+
+<!-- Result Section -->
+<section id="assessment-result-card" class="saathi-card d-none" role="status" aria-live="polite">
+    <h2 class="mb-3"><i class="fa-solid fa-award me-2" aria-hidden="true"></i>{{ ui.assessment_result_title }}</h2>
+    <div id="assessment-result-summary" class="mb-4"></div>
+    <div id="assessment-cert-box" class="mb-4"></div>
+    <div class="d-flex flex-wrap gap-3">
+        <button type="button" id="retake-assessment-btn" class="btn-saathi btn-saathi-outline">
+            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> {{ ui.retake_assessment_btn }}
+        </button>
+        <a href="{{ url_for('main.dashboard') }}" class="btn-saathi btn-saathi-primary">
+            <i class="fa-solid fa-gauge" aria-hidden="true"></i> {{ ui.nav_dashboard }}
+        </a>
+    </div>
+</section>
+
+<script id="assessment-questions-json" type="application/json">{{ questions|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/assessment.js') }}"></script>
+{% endblock %}

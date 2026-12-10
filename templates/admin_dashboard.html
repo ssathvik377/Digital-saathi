@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.admin_dashboard_title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="saathi-hero-card mb-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+    <div>
+        <h1 class="mb-1"><i class="fa-solid fa-user-shield me-2" aria-hidden="true"></i>{{ ui.admin_dashboard_title }}</h1>
+        <p class="mb-0">Signed in as <strong>{{ admin_name }}</strong> (Isolated Administrator Session)</p>
+    </div>
+    <form action="{{ url_for('admin.admin_logout') }}" method="POST" class="m-0">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-saathi btn-saathi-danger">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> {{ ui.admin_logout_btn }}
+        </button>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="saathi-card text-center">
+            <div class="h1 mb-1">{{ stats.total_learners }}</div>
+            <div class="fw-bold saathi-muted">Registered Learners</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="saathi-card text-center">
+            <div class="h1 mb-1" style="color: var(--saathi-green);">{{ stats.total_completions }}</div>
+            <div class="fw-bold saathi-muted">Lesson Completions</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="saathi-card text-center">
+            <div class="h1 mb-1" style="color: var(--saathi-primary);">{{ stats.total_assessments }}</div>
+            <div class="fw-bold saathi-muted">Assessment Attempts</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="saathi-card text-center">
+            <div class="h1 mb-1" style="color: var(--saathi-amber);">{{ stats.total_certificates }}</div>
+            <div class="fw-bold saathi-muted">Certificates Issued</div>
+        </div>
+    </div>
+</div>
+
+<section class="saathi-card mb-4">
+    <h2 class="h3 mb-3">Registered Learners Overview</h2>
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Language</th>
+                    <th>Lessons Done</th>
+                    <th>Best Final Test</th>
+                    <th>Certificate ID</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in learners %}
+                <tr>
+                    <td>{{ row.name }}</td>
+                    <td>{{ row.email }}</td>
+                    <td>{{ row.language|upper }}</td>
+                    <td>{{ row.completed_lessons }}</td>
+                    <td>{{ row.best_assessment if row.best_assessment is not none else '-' }}%</td>
+                    <td>{{ row.certificate_id or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center">No registered learners yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="saathi-card">
+    <h2 class="h3 mb-3">Issued Certificates</h2>
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Certificate ID</th>
+                    <th>Student Name</th>
+                    <th>Course</th>
+                    <th>Score</th>
+                    <th>Issued Date</th>
+                    <th>Verify</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in certificates %}
+                <tr>
+                    <td><strong>{{ c.certificate_id }}</strong></td>
+                    <td>{{ c.student_name }}</td>
+                    <td>{{ c.course_name }}</td>
+                    <td>{{ c.final_score }}%</td>
+                    <td>{{ c.issued_at[:10] }}</td>
+                    <td><a href="{{ url_for('main.verify_certificate', cert_id=c.certificate_id) }}" class="fw-bold">Verify</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center">No certificates issued yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

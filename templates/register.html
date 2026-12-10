@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.register_title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="saathi-card">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <h1 class="mb-0"><i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>{{ ui.register_title }}</h1>
+                <button type="button" class="a11y-btn speak-target-btn" data-speak-text="{{ ui.register_title }}. {{ ui.register_sub }}">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_btn }}
+                </button>
+            </div>
+            <p class="saathi-muted mb-4">{{ ui.register_sub }}</p>
+
+            {% if errors %}
+            <div class="verdict-danger mb-4" role="alert">
+                <ul class="mb-0 fw-bold">
+                    {% for err in errors %}
+                    <li>{{ err }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="reg-name" class="form-label fw-bold">{{ ui.full_name_label }}</label>
+                    <input type="text" id="reg-name" name="full_name" class="form-control form-control-lg" required
+                           value="{{ form_data.full_name }}" placeholder="{{ ui.full_name_placeholder }}"
+                           style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px;">
+                </div>
+
+                <div class="mb-3">
+                    <label for="reg-email" class="form-label fw-bold">{{ ui.email_label }}</label>
+                    <input type="email" id="reg-email" name="email" class="form-control form-control-lg" required
+                           value="{{ form_data.email }}" placeholder="{{ ui.email_placeholder }}"
+                           style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px;">
+                </div>
+
+                <div class="mb-3">
+                    <label for="reg-mobile" class="form-label fw-bold">{{ ui.mobile_label }}</label>
+                    <input type="tel" id="reg-mobile" name="mobile" class="form-control form-control-lg"
+                           value="{{ form_data.mobile }}" placeholder="{{ ui.mobile_placeholder }}"
+                           style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px;">
+                </div>
+
+                <div class="mb-3">
+                    <label for="reg-lang" class="form-label fw-bold">{{ ui.preferred_lang_label }}</label>
+                    <select id="reg-lang" name="preferred_language" class="form-select form-select-lg fw-bold"
+                            style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px;">
+                        {% for lang in languages %}
+                        <option value="{{ lang.code }}" {% if form_data.preferred_language == lang.code %}selected{% endif %}>
+                            {{ lang.native_name }} ({{ lang.english_name }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="reg-password" class="form-label fw-bold">{{ ui.password_label }}</label>
+                    <div class="input-group">
+                        <input type="password" id="reg-password" name="password" class="form-control form-control-lg" required
+                               style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px 0 0 12px;">
+                        <button type="button" class="btn-saathi btn-saathi-outline toggle-password-btn" data-target="#reg-password"
+                                style="border-radius: 0 12px 12px 0;">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i> <span>{{ ui.show_password }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="reg-confirm" class="form-label fw-bold">{{ ui.confirm_password_label }}</label>
+                    <div class="input-group">
+                        <input type="password" id="reg-confirm" name="confirm_password" class="form-control form-control-lg" required
+                               style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px 0 0 12px;">
+                        <button type="button" class="btn-saathi btn-saathi-outline toggle-password-btn" data-target="#reg-confirm"
+                                style="border-radius: 0 12px 12px 0;">
+                            <i class="fa-solid fa-eye" aria-hidden="true"></i> <span>{{ ui.show_password }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-saathi btn-saathi-primary w-100 mb-3">
+                    <i class="fa-solid fa-user-check" aria-hidden="true"></i> {{ ui.register_btn }}
+                </button>
+            </form>
+
+            <div class="text-center pt-3 border-top">
+                <span class="me-2">{{ ui.already_have_account }}</span>
+                <a href="{{ url_for('auth.login') }}" class="fw-bold">{{ ui.login_here }}</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

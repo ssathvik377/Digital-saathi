@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.nav_progress }} – {{ ui.brand_title }}{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+{% set remaining_lessons = summary.total_lessons - summary.completed_lessons %}
+
+<div class="hero-stage mb-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+    <div>
+        <h1 class="mb-1"><i class="fa-solid fa-chart-line me-2 text-primary" aria-hidden="true"></i>{{ learner.name }}{{ ui.progress_title_suffix }}</h1>
+        <p class="ds-muted mb-0">{{ ui.progress_sub }}</p>
+    </div>
+    <button type="button" class="btn-saathi btn-saathi-outline speak-target-btn"
+            data-speak-text="{{ ui.progress_speech_summary.format(name=learner.name, done=summary.completed_lessons, total=summary.total_lessons, pct=summary.overall_pct, avg=summary.avg_quiz_pct) }}">
+        <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.read_progress_aloud }}
+    </button>
+</div>
+
+<!-- 5 Simple Summary KPI Cards: Total, Completed, Remaining, Overall %, Quiz Score -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg">
+        <div class="ds-card text-center h-100">
+            <div class="h1 mb-1">{{ summary.total_lessons }}</div>
+            <div class="fw-bold ds-muted">{{ ui.total_lessons_label }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="ds-card text-center h-100">
+            <div class="h1 mb-1" style="color: var(--ds-success);">{{ summary.completed_lessons }}</div>
+            <div class="fw-bold ds-muted">{{ ui.total_completed_label }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="ds-card text-center h-100">
+            <div class="h1 mb-1" style="color: var(--ds-primary);">{{ remaining_lessons }}</div>
+            <div class="fw-bold ds-muted">{{ ui.total_remaining_label }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="ds-card text-center h-100">
+            <div class="h1 mb-1">{{ summary.overall_pct }}%</div>
+            <div class="fw-bold ds-muted">{{ ui.kpi_course }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="ds-card text-center h-100">
+            <div class="h1 mb-1" style="color: var(--ds-accent);">{{ summary.avg_quiz_pct }}%</div>
+            <div class="fw-bold ds-muted">{{ ui.kpi_quiz }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Learning Achievements Section -->
+{% set badge_first = summary.completed_lessons >= 1 %}
+{% set badge_quiz = summary.avg_quiz_pct >= 70 %}
+{% set badge_explorer = eligibility.completed_categories >= 3 %}
+{% set badge_grad = eligibility.eligible %}
+<section class="ds-card mb-4">
+    <h2 class="h3 mb-3"><i class="fa-solid fa-medal me-2 text-warning" aria-hidden="true"></i>{{ ui.achievements_title }}</h2>
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+            <div class="p-3 rounded-4 h-100 text-center" style="background: {% if badge_first %}var(--ds-success-soft){% else %}#F7F8FD{% endif %}; border: 2px solid {% if badge_first %}var(--ds-success){% else %}var(--ds-border){% endif %};">
+                <div class="module-icon-box {% if badge_first %}theme-green{% else %}theme-navy{% endif %} mx-auto mb-2" style="width: 52px; height: 52px; opacity: {% if badge_first %}1{% else %}0.45{% endif %};">
+                    <i class="fa-solid fa-shoe-prints" aria-hidden="true"></i>
+                </div>
+                <strong class="d-block">{{ ui.badge_first_step }}</strong>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="p-3 rounded-4 h-100 text-center" style="background: {% if badge_quiz %}var(--ds-success-soft){% else %}#F7F8FD{% endif %}; border: 2px solid {% if badge_quiz %}var(--ds-success){% else %}var(--ds-border){% endif %};">
+                <div class="module-icon-box {% if badge_quiz %}theme-amber{% else %}theme-navy{% endif %} mx-auto mb-2" style="width: 52px; height: 52px; opacity: {% if badge_quiz %}1{% else %}0.45{% endif %};">
+                    <i class="fa-solid fa-star" aria-hidden="true"></i>
+                </div>
+                <strong class="d-block">{{ ui.badge_quiz_whiz }}</strong>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="p-3 rounded-4 h-100 text-center" style="background: {% if badge_explorer %}var(--ds-success-soft){% else %}#F7F8FD{% endif %}; border: 2px solid {% if badge_explorer %}var(--ds-success){% else %}var(--ds-border){% endif %};">
+                <div class="module-icon-box {% if badge_explorer %}theme-teal{% else %}theme-navy{% endif %} mx-auto mb-2" style="width: 52px; height: 52px; opacity: {% if badge_explorer %}1{% else %}0.45{% endif %};">
+                    <i class="fa-solid fa-compass" aria-hidden="true"></i>
+                </div>
+                <strong class="d-block">{{ ui.badge_explorer }}</strong>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="p-3 rounded-4 h-100 text-center" style="background: {% if badge_grad %}var(--ds-success-soft){% else %}#F7F8FD{% endif %}; border: 2px solid {% if badge_grad %}var(--ds-success){% else %}var(--ds-border){% endif %};">
+                <div class="module-icon-box {% if badge_grad %}theme-violet{% else %}theme-navy{% endif %} mx-auto mb-2" style="width: 52px; height: 52px; opacity: {% if badge_grad %}1{% else %}0.45{% endif %};">
+                    <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+                </div>
+                <strong class="d-block">{{ ui.badge_graduate }}</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Category-Wise Progress Bars (All 6 Categories) -->
+<section class="ds-card mb-4">
+    <h2 class="mb-3">{{ ui.categories_overview_title }}</h2>
+    <div class="row g-3">
+        {% for m in modules %}
+        <div class="col-md-6">
+            <div class="p-3 rounded-4 border h-100" style="border-color: var(--ds-border) !important; background-color: #F9FAFE;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong>{{ m.title }}</strong>
+                    <span class="fw-bold">{{ m.completed_lessons }}/{{ m.total_lessons }} ({{ m.completion_pct }}%)</span>
+                </div>
+                <div class="saathi-progress">
+                    <div class="saathi-progress-bar" style="width: {{ m.completion_pct }}%;"></div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Premium Certificate Achievement & Final Assessment Card -->
+<section class="ds-achievement-card mb-4">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="module-icon-box theme-amber mb-0" style="width: 56px; height: 56px;">
+            <i class="fa-solid fa-award" aria-hidden="true"></i>
+        </div>
+        <div>
+            <h2 class="h3 mb-0">{{ ui.certificate_section_title }}</h2>
+            <p class="ds-muted mb-0">{{ ui.cert_eligibility_title }}</p>
+        </div>
+    </div>
+    <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
+        <li class="p-3 rounded-3 fw-bold" style="background-color: {% if eligibility.all_categories_done %}var(--ds-success-soft){% else %}#FFFFFF{% endif %}; border: 1.5px solid var(--ds-border);">
+            <i class="fa-solid {% if eligibility.all_categories_done %}fa-circle-check text-success{% else %}fa-circle-dot{% endif %} me-2" aria-hidden="true"></i>
+            {{ ui.cond_all_categories.format(done=eligibility.completed_categories, total=eligibility.total_categories) }}
+        </li>
+        <li class="p-3 rounded-3 fw-bold" style="background-color: {% if eligibility.all_lessons_done %}var(--ds-success-soft){% else %}#FFFFFF{% endif %}; border: 1.5px solid var(--ds-border);">
+            <i class="fa-solid {% if eligibility.all_lessons_done %}fa-circle-check text-success{% else %}fa-circle-dot{% endif %} me-2" aria-hidden="true"></i>
+            {{ ui.cond_all_lessons.format(done=eligibility.completed_lessons, total=eligibility.total_lessons) }}
+        </li>
+        <li class="p-3 rounded-3 fw-bold" style="background-color: {% if eligibility.passed_assessment %}var(--ds-success-soft){% else %}#FFFFFF{% endif %}; border: 1.5px solid var(--ds-border);">
+            <i class="fa-solid {% if eligibility.passed_assessment %}fa-circle-check text-success{% else %}fa-circle-dot{% endif %} me-2" aria-hidden="true"></i>
+            {{ ui.cond_final_test.format(score=eligibility.best_assessment_pct) }}
+        </li>
+    </ul>
+
+    {% if eligibility.eligible and eligibility.certificate %}
+    <div class="verdict-safe">
+        <h3 class="mb-1"><i class="fa-solid fa-trophy me-2" aria-hidden="true"></i>{{ ui.cert_unlocked_title }}</h3>
+        <p class="mb-3">{{ ui.cert_unlocked_desc }} (<strong>{{ ui.cert_id_field_label }} {{ eligibility.certificate.certificate_id }}</strong>)</p>
+        <div class="d-flex flex-wrap gap-3">
+            <a href="{{ url_for('main.download_certificate', download_token=eligibility.certificate.download_token) }}" class="btn-saathi btn-saathi-success">
+                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> {{ ui.download_cert_btn }}
+            </a>
+            <a href="{{ url_for('main.verify_certificate', cert_id=eligibility.certificate.certificate_id) }}" class="btn-saathi btn-saathi-outline">
+                <i class="fa-solid fa-qrcode" aria-hidden="true"></i> {{ ui.verify_cert_btn }}
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="saathi-tip-box d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <p class="mb-0 fw-bold">{{ ui.cert_locked_desc }}</p>
+        <a href="{{ url_for('main.assessment_page') }}" class="btn-saathi btn-saathi-primary flex-shrink-0">
+            <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> {{ ui.take_assessment_btn }}
+        </a>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Chart.js Accessible Visualizations + Quiz Results -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <section class="ds-card h-100">
+            <h2 class="h3 mb-3">{{ ui.chart_module_mastery }}</h2>
+            <div style="position: relative; height: 320px;">
+                <canvas id="moduleProgressChart" aria-label="{{ ui.chart_module_mastery }}" role="img"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="ds-card h-100">
+            <h2 class="h3 mb-3">{{ ui.chart_weekly_points }}</h2>
+            <div style="position: relative; height: 320px;">
+                <canvas id="weeklyActivityChart" aria-label="{{ ui.chart_weekly_points }}" role="img"></canvas>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section class="ds-card">
+    <h2 class="h3 mb-3">{{ ui.view_recent_quizzes }}</h2>
+    {% if summary.recent_quizzes %}
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead><tr><th>{{ ui.col_lesson }}</th><th>{{ ui.col_score }}</th></tr></thead>
+            <tbody>
+                {% for q in summary.recent_quizzes %}
+                <tr><td>{{ q.lesson_title }}</td><td>{{ q.score }}/{{ q.total }} ({{ q.percentage }}%)</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="mb-0">{{ ui.no_quizzes_yet }}</p>
+    {% endif %}
+</section>
+
+<script id="progress-summary-json" type="application/json">
+{{ summary|tojson }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/progress.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.verify_title }} – {{ ui.brand_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="saathi-hero-card mb-4">
+            <h1 class="mb-2"><i class="fa-solid fa-certificate me-2" aria-hidden="true"></i>{{ ui.verify_title }}</h1>
+            <p class="mb-0">{{ ui.verify_sub }}</p>
+        </div>
+
+        <section class="saathi-card mb-4">
+            <form method="GET" action="{{ url_for('main.verify_certificate') }}" class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label for="verify-cert-input" class="form-label fw-bold">{{ ui.enter_cert_id_label }}</label>
+                    <input type="text" id="verify-cert-input" name="cert_id" class="form-control form-control-lg"
+                           value="{{ query_id }}" placeholder="{{ ui.enter_cert_id_placeholder }}" required
+                           style="min-height: 56px; border: 2px solid var(--saathi-border); border-radius: 12px;">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn-saathi btn-saathi-primary w-100">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {{ ui.verify_now_btn }}
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        {% if searched %}
+            {% if record %}
+            <section class="verdict-safe" role="status">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h2 class="mb-0"><i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>{{ ui.cert_valid_badge }}</h2>
+                    <button type="button" class="a11y-btn speak-target-btn"
+                            data-speak-text="{{ ui.cert_valid_badge }}. {{ ui.cert_holder_label }} {{ record.student_name }}. {{ ui.cert_course_label }} {{ record.course_name }}. {{ ui.cert_issue_date_label }} {{ record.issued_at[:10] }}.">
+                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i> {{ ui.listen_btn }}
+                    </button>
+                </div>
+                <div class="p-3 rounded-3 bg-white border border-2" style="color: #141821;">
+                    <p class="mb-2"><strong>{{ ui.cert_holder_label }}</strong> {{ record.student_name }}</p>
+                    <p class="mb-2"><strong>{{ ui.cert_course_label }}</strong> {{ record.course_name }}</p>
+                    <p class="mb-2"><strong>{{ ui.cert_id_field_label }}</strong> {{ record.certificate_id }}</p>
+                    <p class="mb-2"><strong>{{ ui.cert_issue_date_label }}</strong> {{ record.issued_at[:10] }}</p>
+                    <p class="mb-0"><strong>{{ ui.cert_status_label }}</strong> {{ ui.cert_status_valid_text }}</p>
+                </div>
+            </section>
+            {% else %}
+            <section class="verdict-danger" role="status">
+                <h2 class="mb-2"><i class="fa-solid fa-circle-xmark me-2" aria-hidden="true"></i>{{ ui.cert_not_found_badge }}</h2>
+                <p class="mb-0 fw-bold">{{ ui.cert_not_found_msg }}</p>
+            </section>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
